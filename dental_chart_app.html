@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dental Chart App Prototype</title>
+  <style>
+    :root{
+      --blue:#4A90E2;
+      --blue-2:#eaf3ff;
+      --bg:#f6f9fc;
+      --text:#1f2a37;
+      --muted:#6b7280;
+      --card:#ffffff;
+      --border:#d8e2ee;
+      --danger:#ef4444;
+      --warn:#f59e0b;
+      --info:#3b82f6;
+      --ok:#10b981;
+      --gray:#94a3b8;
+    }
+    *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif}
+    body{margin:0;background:linear-gradient(180deg,#edf5ff 0%, #f8fbff 18%, #f6f9fc 100%);color:var(--text)}
+    .phone{max-width:420px;margin:0 auto;min-height:100vh;background:transparent;padding:16px 14px 24px}
+    .screen{display:none}
+    .screen.active{display:block}
+    .topbar{display:flex;align-items:center;gap:10px;margin:8px 0 14px}
+    .title{font-weight:800;font-size:22px;letter-spacing:-0.3px}
+    .subtitle{color:var(--muted);font-size:13px;margin-top:2px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:16px;box-shadow:0 8px 24px rgba(45,86,140,.08);margin-bottom:14px}
+    .hero{padding:20px;background:linear-gradient(135deg,var(--blue) 0%, #74b3ff 100%);color:#fff}
+    .hero h1{margin:0 0 8px;font-size:24px}
+    .hero p{margin:0;font-size:14px;opacity:.95;line-height:1.5}
+    .button{width:100%;border:none;border-radius:16px;padding:16px 14px;font-size:16px;font-weight:700;cursor:pointer;transition:.15s;display:flex;justify-content:center;align-items:center;gap:8px}
+    .button.primary{background:var(--blue);color:#fff}
+    .button.secondary{background:var(--blue-2);color:var(--blue)}
+    .button.ghost{background:#fff;color:var(--text);border:1px solid var(--border)}
+    .button:active{transform:scale(.99)}
+    .stack{display:flex;flex-direction:column;gap:12px}
+    label{display:block;font-size:13px;font-weight:700;color:#374151;margin-bottom:6px}
+    input[type="text"], input[type="number"], input[type="tel"], textarea, select{
+      width:100%;padding:14px 14px;border-radius:14px;border:1px solid var(--border);background:#fff;font-size:15px;outline:none;
+    }
+    textarea{min-height:80px;resize:vertical}
+    input:focus, textarea:focus, select:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(74,144,226,.12)}
+    .row{display:flex;gap:10px}
+    .row > div{flex:1}
+    .segmented{display:flex;gap:8px;flex-wrap:wrap}
+    .segmented button{flex:1;padding:12px 10px;border-radius:12px;border:1px solid var(--border);background:#fff;font-weight:700;cursor:pointer;min-width:74px}
+    .segmented button.active{background:var(--blue);border-color:var(--blue);color:#fff}
+    .check-list{display:flex;flex-direction:column;gap:10px}
+    .check-item{display:flex;align-items:center;justify-content:space-between;padding:14px 12px;border:1px solid var(--border);border-radius:14px;background:#fff}
+    .check-item span{font-weight:600}
+    .section-title{font-size:14px;font-weight:800;color:#334155;margin-bottom:10px}
+    .small{font-size:12px;color:var(--muted)}
+    .nav-actions{display:flex;gap:10px;margin-top:14px}
+    .nav-actions .button{padding:14px}
+    .teeth-wrap{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-bottom:10px}
+    .tooth{aspect-ratio:1 / 1;border-radius:12px;border:1px solid var(--border);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:4px;position:relative}
+    .tooth .num{font-size:11px;font-weight:800;line-height:1}
+    .tooth .abbr{font-size:11px;font-weight:700;line-height:1.1;margin-top:4px;color:#111827}
+    .tooth.selected{outline:3px solid rgba(74,144,226,.25);border-color:var(--blue)}
+    .legend{display:flex;gap:8px;flex-wrap:wrap}
+    .tag{padding:8px 10px;border-radius:999px;border:1px solid var(--border);background:#fff;font-size:12px;font-weight:700;cursor:pointer}
+    .tag.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+    .tooth.normal{background:#fff}
+    .tooth.caries{background:#fee2e2}
+    .tooth.calculus{background:#fef3c7}
+    .tooth.bleeding{background:#dbeafe}
+    .tooth.restoration{background:#e0f2fe}
+    .tooth.missing{background:#e5e7eb}
+    .metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .metric{padding:14px;border-radius:16px;background:#fff;border:1px solid var(--border)}
+    .metric .label{font-size:12px;color:var(--muted);font-weight:700}
+    .metric .value{font-size:24px;font-weight:900;margin-top:6px}
+    .risk{padding:16px;border-radius:18px;font-weight:800;text-align:center}
+    .risk.slt{background:#ecfdf5;color:#047857}
+    .risk.mod{background:#eff6ff;color:#1d4ed8}
+    .risk.hvy{background:#fef2f2;color:#b91c1c}
+    .record{padding:12px;border-radius:14px;border:1px solid var(--border);background:#fff;margin-bottom:10px}
+    .record .name{font-weight:800}
+    .back{background:#fff;border:1px solid var(--border);width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+    .footer-note{padding:12px;text-align:center;font-size:12px;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <div id="home" class="screen active">
+      <div class="card hero">
+        <h1>🦷 Dental Chart App</h1>
+        <p>치위생 학생 실습용 차팅 시스템 프로토타입<br>환자 입력 → 문진 → 치아 차팅 → 결과 저장</p>
+      </div>
+      <div class="card stack">
+        <button class="button primary" onclick="go('patient')">➕ 새 환자 차팅 시작</button>
+        <button class="button secondary" onclick="renderRecords();go('records')">📂 저장된 기록 보기</button>
+      </div>
+      <div class="card">
+        <div class="section-title">핵심 기능</div>
+        <div class="small">환자 정보 입력, 문진표, 치아 상태 표시, A.F / R.F 같은 약어 입력, O'Leary 비율 계산, 결과 저장</div>
+      </div>
+      <div class="footer-note">모바일 웹앱 형태로 만든 샘플이라서 브라우저에서 바로 실행 가능</div>
+    </div>
+
+    <div id="patient" class="screen">
+      <div class="topbar"><button class="back" onclick="go('home')">←</button><div><div class="title">환자 정보 입력</div><div class="subtitle">기본 정보를 먼저 작성해줘</div></div></div>
+      <div class="card stack">
+        <div><label>이름</label><input id="name" type="text" placeholder="홍길동"></div>
+        <div class="row">
+          <div><label>나이</label><input id="age" type="number" placeholder="23"></div>
+          <div><label>전화번호</label><input id="phone" type="tel" placeholder="010-0000-0000"></div>
+        </div>
+        <div>
+          <label>성별</label>
+          <div class="segmented" id="genderGroup">
+            <button type="button" onclick="setGender('남', this)" class="active">남</button>
+            <button type="button" onclick="setGender('여', this)">여</button>
+          </div>
+        </div>
+        <div class="nav-actions">
+          <button class="button primary" onclick="go('questionnaire')">다음 →</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="questionnaire" class="screen">
+      <div class="topbar"><button class="back" onclick="go('patient')">←</button><div><div class="title">구강 문진</div><div class="subtitle">해당 항목을 체크해줘</div></div></div>
+      <div class="card">
+        <div class="check-list">
+          <label class="check-item"><span>흡연</span><input type="checkbox" id="q_smoke"></label>
+          <label class="check-item"><span>약물 복용</span><input type="checkbox" id="q_med"></label>
+          <label class="check-item"><span>잇몸 출혈</span><input type="checkbox" id="q_bleed"></label>
+          <label class="check-item"><span>구취 있음</span><input type="checkbox" id="q_halitosis"></label>
+          <label class="check-item"><span>통증 있음</span><input type="checkbox" id="q_pain"></label>
+        </div>
+        <div class="nav-actions">
+          <button class="button ghost" onclick="go('patient')">이전</button>
+          <button class="button primary" onclick="go('chart')">다음 →</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="chart" class="screen">
+      <div class="topbar"><button class="back" onclick="go('questionnaire')">←</button><div><div class="title">치아 차팅</div><div class="subtitle">치아를 누르고 상태를 선택해줘</div></div></div>
+      <div class="card">
+        <div class="section-title">선택한 상태</div>
+        <div class="legend" id="statusTags"></div>
+        <div class="small" style="margin-top:10px">상태 약어: N 정상 / C 우식 / A.F 아말감 / R.F 레진 / Cr 크라운 / M 결손 / Imp 임플란트 / Cal 치석 / B 출혈</div>
+      </div>
+      <div class="card">
+        <div class="section-title">상악</div>
+        <div class="teeth-wrap" id="upper1"></div>
+        <div class="teeth-wrap" id="upper2"></div>
+      </div>
+      <div class="card">
+        <div class="section-title">하악</div>
+        <div class="teeth-wrap" id="lower1"></div>
+        <div class="teeth-wrap" id="lower2"></div>
+      </div>
+      <div class="card stack">
+        <div>
+          <label>메모</label>
+          <textarea id="memo" placeholder="예: 16 A.F, 26 R.F, 전반적 치석 침착"></textarea>
+        </div>
+        <div class="nav-actions">
+          <button class="button ghost" onclick="go('questionnaire')">이전</button>
+          <button class="button primary" onclick="calculateResult()">결과 계산</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="result" class="screen">
+      <div class="topbar"><button class="back" onclick="go('chart')">←</button><div><div class="title">검사 결과</div><div class="subtitle">자동 요약 결과</div></div></div>
+      <div class="metrics">
+        <div class="metric"><div class="label">O'Leary Index</div><div id="olearyVal" class="value">0%</div></div>
+        <div class="metric"><div class="label">표시된 치아 수</div><div id="markedVal" class="value">0</div></div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <div class="section-title">위험도</div>
+        <div id="riskBox" class="risk mod">MOD</div>
+      </div>
+      <div class="card">
+        <div class="section-title">자동 진단 문장</div>
+        <div id="diagnosisText" style="line-height:1.6;font-weight:600"></div>
+      </div>
+      <div class="card">
+        <div class="section-title">관리 계획 제안</div>
+        <div id="planText" class="small" style="font-size:14px;line-height:1.7;color:#334155"></div>
+        <div class="nav-actions">
+          <button class="button ghost" onclick="go('chart')">수정하기</button>
+          <button class="button primary" onclick="saveRecord()">저장하기</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="records" class="screen">
+      <div class="topbar"><button class="back" onclick="go('home')">←</button><div><div class="title">저장된 기록</div><div class="subtitle">브라우저에 저장된 샘플 기록</div></div></div>
+      <div id="recordsList"></div>
+      <div class="card"><button class="button ghost" onclick="localStorage.removeItem('dentalRecords');renderRecords()">기록 전체 삭제</button></div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      gender:'남',
+      currentStatus:'N',
+      teeth:{},
+      selectedTooth:null,
+      lastResult:null
+    };
+
+    const upper1 = [18,17,16,15,14,13,12,11];
+    const upper2 = [21,22,23,24,25,26,27,28];
+    const lower1 = [48,47,46,45,44,43,42,41];
+    const lower2 = [31,32,33,34,35,36,37,38];
+
+    const statuses = [
+      {code:'N', label:'정상', cls:'normal'},
+      {code:'C', label:'우식', cls:'caries'},
+      {code:'A.F', label:'아말감', cls:'restoration'},
+      {code:'R.F', label:'레진', cls:'restoration'},
+      {code:'Cr', label:'크라운', cls:'restoration'},
+      {code:'M', label:'결손', cls:'missing'},
+      {code:'Imp', label:'임플란트', cls:'restoration'},
+      {code:'Cal', label:'치석', cls:'calculus'},
+      {code:'B', label:'출혈', cls:'bleeding'}
+    ];
+
+    function go(id){
+      document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+
+    function setGender(g, el){
+      state.gender = g;
+      [...document.querySelectorAll('#genderGroup button')].forEach(b=>b.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    function renderStatusTags(){
+      const box = document.getElementById('statusTags');
+      box.innerHTML = statuses.map(s=>`<button class="tag ${state.currentStatus===s.code?'active':''}" onclick="setStatus('${s.code}')">${s.code}</button>`).join('');
+    }
+    function setStatus(code){ state.currentStatus=code; renderStatusTags(); }
+
+    function toothClass(code){
+      return (statuses.find(s=>s.code===code)||statuses[0]).cls;
+    }
+
+    function renderTeeth(containerId, arr){
+      const el = document.getElementById(containerId);
+      el.innerHTML = arr.map(n=>{
+        const code = state.teeth[n] || '';
+        return `<div class="tooth ${code?toothClass(code):''} ${state.selectedTooth===n?'selected':''}" onclick="applyTooth(${n})"><div class="num">${n}</div><div class="abbr">${code||''}</div></div>`;
+      }).join('');
+    }
+
+    function renderAllTeeth(){
+      renderTeeth('upper1', upper1);
+      renderTeeth('upper2', upper2);
+      renderTeeth('lower1', lower1);
+      renderTeeth('lower2', lower2);
+    }
+
+    function applyTooth(num){
+      state.selectedTooth = num;
+      state.teeth[num] = state.currentStatus;
+      renderAllTeeth();
+    }
+
+    function calculateResult(){
+      const values = Object.values(state.teeth).filter(Boolean);
+      const marked = values.length;
+      const plaqueLike = values.filter(v=>['Cal','B','C'].includes(v)).length;
+      const oleary = marked ? Math.round((plaqueLike / marked) * 100) : 0;
+      let risk='SLT';
+      let riskCls='slt';
+      if (oleary >= 60){ risk='HVY'; riskCls='hvy'; }
+      else if (oleary >= 30){ risk='MOD'; riskCls='mod'; }
+
+      const flags = [];
+      if(document.getElementById('q_smoke').checked) flags.push('흡연 습관');
+      if(document.getElementById('q_bleed').checked || values.includes('B')) flags.push('잇몸 출혈 소견');
+      if(values.includes('Cal')) flags.push('치석 침착');
+      if(values.includes('C')) flags.push('우식 의심 치아');
+      if(document.getElementById('q_halitosis').checked) flags.push('구취 호소');
+      if(document.getElementById('q_pain').checked) flags.push('통증 호소');
+
+      const diagnosis = flags.length
+        ? `환자는 ${flags.join(', ')}이 관찰되어 구강위생관리 강화가 필요합니다. O'Leary 지수는 ${oleary}%로 평가되며, 지속적인 칫솔질 교육과 내원 시 구강위생 상태 점검이 권장됩니다.`
+        : `특이 문진 항목은 적었으나 차팅 기록을 바탕으로 기본적인 구강위생교육과 정기적 관찰이 필요합니다. O'Leary 지수는 ${oleary}%입니다.`;
+
+      const plan = [
+        '1. 올바른 칫솔질 및 치간관리 교육 진행',
+        values.includes('Cal') ? '2. 치석 침착 부위 중심으로 스케일링 및 관리 필요' : '2. 정기 검진을 통한 예방 중심 관리 권장',
+        values.includes('C') ? '3. 우식 의심 치아는 추가 검사 및 치료 계획 수립' : '3. 수복 치아는 유지관리 상태 확인',
+        document.getElementById('q_smoke').checked ? '4. 흡연 관련 구강건강 영향 설명' : '4. 생활습관 교육 및 재평가'
+      ].join('<br>');
+
+      state.lastResult = {oleary, marked, risk, riskCls, diagnosis, plan};
+      document.getElementById('olearyVal').textContent = oleary + '%';
+      document.getElementById('markedVal').textContent = marked;
+      const rb = document.getElementById('riskBox');
+      rb.textContent = risk;
+      rb.className = 'risk ' + riskCls;
+      document.getElementById('diagnosisText').textContent = diagnosis;
+      document.getElementById('planText').innerHTML = plan;
+      go('result');
+    }
+
+    function saveRecord(){
+      const record = {
+        date:new Date().toLocaleString('ko-KR'),
+        name:document.getElementById('name').value || '이름없음',
+        age:document.getElementById('age').value || '-',
+        phone:document.getElementById('phone').value || '-',
+        gender:state.gender,
+        questionnaire:{
+          smoke:document.getElementById('q_smoke').checked,
+          med:document.getElementById('q_med').checked,
+          bleed:document.getElementById('q_bleed').checked,
+          halitosis:document.getElementById('q_halitosis').checked,
+          pain:document.getElementById('q_pain').checked,
+        },
+        teeth:state.teeth,
+        memo:document.getElementById('memo').value,
+        result:state.lastResult
+      };
+      const records = JSON.parse(localStorage.getItem('dentalRecords')||'[]');
+      records.unshift(record);
+      localStorage.setItem('dentalRecords', JSON.stringify(records));
+      renderRecords();
+      go('records');
+    }
+
+    function renderRecords(){
+      const list = document.getElementById('recordsList');
+      const records = JSON.parse(localStorage.getItem('dentalRecords')||'[]');
+      if(!records.length){
+        list.innerHTML = '<div class="card">저장된 기록이 아직 없어.</div>';
+        return;
+      }
+      list.innerHTML = records.map((r, idx)=>{
+        const toothEntries = Object.entries(r.teeth||{}).filter(([,v])=>v).slice(0,12).map(([k,v])=>`${k} ${v}`).join(', ');
+        return `<div class="record"><div class="name">${r.name} · ${r.gender} · ${r.age}세</div><div class="small">${r.date}</div><div style="margin-top:8px;font-size:14px;line-height:1.6">O'Leary ${r.result?.oleary ?? 0}% · 위험도 ${r.result?.risk ?? '-'}<br>치아표기: ${toothEntries || '없음'}${Object.keys(r.teeth||{}).length>12 ? ' ...' : ''}</div></div>`;
+      }).join('');
+    }
+
+    renderStatusTags();
+    renderAllTeeth();
+    renderRecords();
+  </script>
+</body>
+</html>
